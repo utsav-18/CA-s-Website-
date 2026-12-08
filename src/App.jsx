@@ -63,16 +63,18 @@ function Brand({ inverse = false }) {
 function Header() {
   return (
     <header className="site-header">
-      <Brand />
-      <nav className="main-nav" aria-label="Main navigation">
-        <a className="main-nav__link is-current" href="#home">Home</a>
-        <a className="main-nav__link" href="#expertise">About</a>
-        <a className="main-nav__link" href="#expertise">Expertise</a>
-      </nav>
-      <a className="header-contact" href="#closing">
-        <span>Contact</span>
-        <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
-      </a>
+      <div className="site-header__inner">
+        <Brand />
+        <nav className="main-nav" aria-label="Main navigation">
+          <a className="main-nav__link is-current" href="#home">Home</a>
+          <a className="main-nav__link" href="#expertise">About</a>
+          <a className="main-nav__link" href="#expertise">Expertise</a>
+        </nav>
+        <a className="header-contact" href="#closing">
+          <span>Contact</span>
+          <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+        </a>
+      </div>
     </header>
   );
 }
@@ -390,7 +392,13 @@ export default function App() {
     const context = gsap.context(() => {
       const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
       intro
-        .from('.hero__eyebrow', { y: 12, opacity: 0, duration: 0.65 })
+        .from('.site-header .brand, .main-nav__link, .header-contact', {
+          y: -10,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.06,
+        })
+        .from('.hero__eyebrow', { y: 12, opacity: 0, duration: 0.65 }, '-=0.35')
         .from('.hero__title span', { yPercent: 105, opacity: 0, duration: 0.9, stagger: 0.09 }, '-=0.35')
         .from('.hero__description, .hero__cta', { y: 16, opacity: 0, duration: 0.65, stagger: 0.12 }, '-=0.4')
         .from('.hero__image-frame', {
