@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, ChevronDown, Compass, Crosshair, ShieldCheck } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -60,15 +60,107 @@ function Brand({ inverse = false }) {
   );
 }
 
+const navServices = [
+  'Auditing & Assurance',
+  'Business Advisory',
+  'Tax Compliance',
+  'Tax Consultancy',
+  'Other Services',
+];
+
 function Header() {
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const closeTimeoutRef = useRef(null);
+
+  const clearCloseTimer = () => {
+    if (closeTimeoutRef.current) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+  };
+
+  const openMenu = () => {
+    clearCloseTimer();
+    setServicesOpen(true);
+  };
+
+  const scheduleClose = () => {
+    clearCloseTimer();
+    closeTimeoutRef.current = window.setTimeout(() => {
+      setServicesOpen(false);
+    }, 110);
+  };
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setServicesOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setServicesOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearCloseTimer();
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const handleDecorativeClick = (event) => {
+    event.preventDefault();
+  };
+
   return (
     <header className="site-header">
       <div className="site-header__inner">
         <Brand />
         <nav className="main-nav" aria-label="Main navigation">
           <a className="main-nav__link is-current" href="#home">Home</a>
-          <a className="main-nav__link" href="#expertise">About</a>
-          <a className="main-nav__link" href="#expertise">Expertise</a>
+          <a className="main-nav__link" href="#about" onClick={handleDecorativeClick}>About Us</a>
+
+          <div
+            className={`nav-dropdown${servicesOpen ? ' is-open' : ''}`}
+            ref={dropdownRef}
+            onMouseEnter={openMenu}
+            onMouseLeave={scheduleClose}
+          >
+            <button
+              type="button"
+              className="main-nav__link nav-dropdown__trigger"
+              aria-expanded={servicesOpen}
+              aria-haspopup="true"
+              onClick={() => setServicesOpen((prev) => !prev)}
+            >
+              <span>Services</span>
+              <ChevronDown className="nav-dropdown__chevron" size={15} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+            <div className="nav-dropdown__menu" role="menu" aria-label="Services">
+              {navServices.map((item) => (
+                <a
+                  key={item}
+                  className="nav-dropdown__item"
+                  href="#expertise"
+                  role="menuitem"
+                  onClick={() => setServicesOpen(false)}
+                >
+                  <span>{item}</span>
+                  <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <a className="main-nav__link" href="#team" onClick={handleDecorativeClick}>Our Team</a>
+          <a className="main-nav__link" href="#insights" onClick={handleDecorativeClick}>Insights</a>
+          <a className="main-nav__link" href="#resources" onClick={handleDecorativeClick}>Resources</a>
         </nav>
         <a className="header-contact" href="#closing">
           <span>Contact</span>
@@ -79,57 +171,109 @@ function Header() {
   );
 }
 
+const heroValues = [
+  {
+    icon: ShieldCheck,
+    title: 'Integrity',
+    detail: 'Ethical rigour and independent judgment in every engagement.',
+  },
+  {
+    icon: Crosshair,
+    title: 'Precision',
+    detail: 'Disciplined attention to detail across reporting, tax and audit.',
+  },
+  {
+    icon: Compass,
+    title: 'Perspective',
+    detail: 'Forward-looking financial clarity for lasting business decisions.',
+  },
+];
+
 function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <Header />
-      <div className="hero__layout">
-        <div className="hero__copy">
-          <p className="eyebrow hero__eyebrow">
-            <span className="eyebrow__rule" />
-            A considered approach to accountancy
-          </p>
-          <h1 className="hero__title" id="hero-title">
-            <span>Beyond numbers.</span>
-            <span className="hero__title-accent">Towards growth.</span>
-          </h1>
-          <p className="hero__description">
-            Clear thinking and considered advice for the people behind every number.
-          </p>
-          <a className="text-link hero__cta" href="#expertise">
-            <span>Explore our approach</span>
-            <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
-          </a>
+
+      <div className="hero__stage">
+        <div className="hero__stage-media">
+          <img
+            className="hero__image"
+            src="/images/hero-office.jpg"
+            alt="Sunlit contemporary chartered accountancy office with warm timber architecture"
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
+        <div className="hero__stage-scrim" aria-hidden="true" />
 
-        <figure className="hero__visual">
-          <div className="hero__image-frame">
-            <img
-              className="hero__image"
-              src="/images/hero-office.jpg"
-              alt="Sunlit contemporary office with warm timber details"
-              fetchPriority="high"
-              decoding="async"
-            />
-            <span className="hero__image-index">01 / 03</span>
+        <div className="hero__stage-inner">
+          <div className="hero__stage-content">
+            <p className="eyebrow hero__eyebrow">
+              <span className="eyebrow__rule" />
+              CHARTERED ACCOUNTANTS
+            </p>
+            <h1 className="hero__title" id="hero-title">
+              <span>Beyond numbers.</span>
+              <span className="hero__title-accent">Towards growth.</span>
+            </h1>
+            <p className="hero__description">
+              Ledger &amp; Form advises growing enterprises, family offices and leadership teams
+              across accounting, taxation, statutory audit and strategic advisory — bringing
+              disciplined clarity to every financial decision.
+            </p>
+            <div className="hero__actions">
+              <a className="hero__btn hero__btn--primary" href="#expertise">
+                <span>Explore Expertise</span>
+                <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+              <a className="hero__btn hero__btn--secondary" href="#closing">
+                <span>About the Firm</span>
+                <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            </div>
           </div>
-          <figcaption className="hero__caption">
-            <span>Spaces for a clearer perspective</span>
-            <span className="hero__caption-line" />
-            <span>01 — 03</span>
-          </figcaption>
-        </figure>
-
-        <div className="hero__side-note" aria-hidden="true">
-          <span>INDEPENDENT THINKING</span>
-          <span>THOUGHTFUL PARTNERSHIP</span>
         </div>
       </div>
-      <a className="scroll-cue" href="#expertise" aria-label="Scroll to expertise">
-        <span>Scroll to discover</span>
-        <ArrowDown size={15} strokeWidth={1.25} aria-hidden="true" />
-      </a>
-      <span className="hero__folio" aria-hidden="true">L / F</span>
+
+      <div className="hero__support">
+        <div className="hero__values" aria-label="Firm values">
+          {heroValues.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div className="hero__value-item" key={item.title}>
+                <Icon className="hero__value-icon" size={17} strokeWidth={1.4} aria-hidden="true" />
+                <div className="hero__value-text">
+                  <h2 className="hero__value-title">{item.title}</h2>
+                  <p className="hero__value-detail">{item.detail}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <aside className="hero__perspective" aria-label="Financial Perspectives">
+          <div className="hero__perspective-media">
+            <img
+              className="hero__perspective-image"
+              src="/images/tax-advisory.jpg"
+              alt="Chartered accountant reviewing financial statements and tax schedules"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <div className="hero__perspective-body">
+            <p className="hero__perspective-label">FINANCIAL PERSPECTIVES</p>
+            <p className="hero__perspective-insight">
+              Structuring year-end tax provisions and governance frameworks for resilient capital
+              allocation.
+            </p>
+            <a className="hero__perspective-link" href="#expertise">
+              <span>Read our approach</span>
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }
@@ -398,21 +542,26 @@ export default function App() {
           duration: 0.6,
           stagger: 0.06,
         })
-        .from('.hero__eyebrow', { y: 12, opacity: 0, duration: 0.65 }, '-=0.35')
-        .from('.hero__title span', { yPercent: 105, opacity: 0, duration: 0.9, stagger: 0.09 }, '-=0.35')
-        .from('.hero__description, .hero__cta', { y: 16, opacity: 0, duration: 0.65, stagger: 0.12 }, '-=0.4')
-        .from('.hero__image-frame', {
+        .from('.hero__stage-media', {
           clipPath: 'inset(0 0 0 100%)',
-          duration: 1.15,
+          duration: 1.05,
           ease: 'power4.inOut',
-        }, '-=0.85')
-        .from('.hero__caption, .scroll-cue', { opacity: 0, y: 8, duration: 0.55, stagger: 0.1 }, '-=0.45');
+        }, '-=0.45')
+        .from('.hero__image', {
+          scale: 1.06,
+          duration: 1.15,
+          ease: 'power3.out',
+        }, '<')
+        .from('.hero__eyebrow', { y: 12, opacity: 0, duration: 0.6 }, '-=0.7')
+        .from('.hero__title span', { yPercent: 105, opacity: 0, duration: 0.85, stagger: 0.08 }, '-=0.4')
+        .from('.hero__description, .hero__actions .hero__btn', { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, '-=0.45')
+        .from('.hero__value-item, .hero__perspective', { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, '-=0.35');
 
       gsap.to('.hero__image', {
-        yPercent: 7,
+        yPercent: 6,
         ease: 'none',
         scrollTrigger: {
-          trigger: '.hero',
+          trigger: '.hero__stage',
           start: 'top top',
           end: 'bottom top',
           scrub: 0.65,
@@ -476,6 +625,10 @@ export default function App() {
           duration: 0.55,
         }, '-=0.35');
     }, page);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
 
     return () => context.revert();
   }, []);
