@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -257,6 +257,122 @@ function Closing() {
   );
 }
 
+function Footer() {
+  const handleBackToTop = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  };
+
+  const handleDecorativeClick = (event) => {
+    event.preventDefault();
+  };
+
+  return (
+    <footer className="site-footer" aria-labelledby="footer-title">
+      <div className="site-footer__inner">
+        <div className="site-footer__top">
+          <div className="site-footer__heading-group">
+            <p className="eyebrow eyebrow--gold site-footer__eyebrow">
+              <span className="eyebrow__rule" />
+              CLARITY IN EVERY DECISION.
+            </p>
+            <h2 className="site-footer__title" id="footer-title">
+              <span>Let&rsquo;s move</span>
+              <span className="site-footer__title-accent">forward together.</span>
+            </h2>
+          </div>
+
+          <a
+            className="site-footer__cta-circle"
+            href="#closing"
+            onClick={handleDecorativeClick}
+            aria-label="Start a conversation"
+          >
+            <ArrowUpRight size={24} strokeWidth={1.25} aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="site-footer__divider" aria-hidden="true" />
+
+        <div className="site-footer__grid">
+          <div className="site-footer__col site-footer__col--brand">
+            <Brand inverse />
+            <p className="site-footer__tagline">
+              Independent thinking and considered advice for the people behind every number.
+            </p>
+          </div>
+
+          <div className="site-footer__col">
+            <h3 className="site-footer__col-title">Navigation</h3>
+            <ul className="site-footer__links">
+              <li>
+                <a className="site-footer__link" href="#home" onClick={handleDecorativeClick}>
+                  Home
+                </a>
+              </li>
+              <li>
+                <a className="site-footer__link" href="#expertise" onClick={handleDecorativeClick}>
+                  About
+                </a>
+              </li>
+              <li>
+                <a className="site-footer__link" href="#expertise" onClick={handleDecorativeClick}>
+                  Expertise
+                </a>
+              </li>
+              <li>
+                <a className="site-footer__link" href="#closing" onClick={handleDecorativeClick}>
+                  Contact
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="site-footer__col">
+            <h3 className="site-footer__col-title">Expertise</h3>
+            <ul className="site-footer__links">
+              {services.map((service) => (
+                <li key={service.number}>
+                  <a className="site-footer__link" href="#expertise" onClick={handleDecorativeClick}>
+                    {service.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="site-footer__divider" aria-hidden="true" />
+
+        <div className="site-footer__bottom">
+          <div className="site-footer__legal">
+            <span>&copy; 2026 Ledger &amp; Form. All rights reserved.</span>
+            <span className="site-footer__legal-sep" aria-hidden="true" />
+            <a className="site-footer__legal-link" href="#privacy" onClick={handleDecorativeClick}>
+              Privacy
+            </a>
+            <a className="site-footer__legal-link" href="#terms" onClick={handleDecorativeClick}>
+              Terms
+            </a>
+          </div>
+
+          <button
+            className="site-footer__top-btn"
+            type="button"
+            onClick={handleBackToTop}
+            aria-label="Back to top"
+          >
+            <span>Back to top</span>
+            <span className="site-footer__top-btn-icon" aria-hidden="true">
+              <ArrowUp size={14} strokeWidth={1.35} />
+            </span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export default function App() {
   const pageRef = useRef(null);
 
@@ -327,16 +443,43 @@ export default function App() {
         ease: 'power3.inOut',
         scrollTrigger: { trigger: '.closing__visual', start: 'top 78%' },
       });
+
+      const footerTimeline = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: '.site-footer', start: 'top 84%' },
+      });
+
+      footerTimeline
+        .from('.site-footer__eyebrow, .site-footer__title span, .site-footer__cta-circle', {
+          y: 20,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.09,
+        })
+        .from('.site-footer__col', {
+          y: 16,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+        }, '-=0.45')
+        .from('.site-footer__bottom', {
+          y: 12,
+          opacity: 0,
+          duration: 0.55,
+        }, '-=0.35');
     }, page);
 
     return () => context.revert();
   }, []);
 
   return (
-    <main className="min-h-screen" ref={pageRef}>
-      <Hero />
-      <Expertise />
-      <Closing />
-    </main>
+    <div className="min-h-screen" ref={pageRef}>
+      <main>
+        <Hero />
+        <Expertise />
+        <Closing />
+      </main>
+      <Footer />
+    </div>
   );
 }
